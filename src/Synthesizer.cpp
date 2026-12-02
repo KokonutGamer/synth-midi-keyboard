@@ -1,8 +1,9 @@
 #include "Synthesizer.h"
 #include <include/pmc.h>
-// TODO: #include "noteTable.h"
+#include "noteTable.h"
 
 Synthesizer::Synthesizer(uint32_t sampleRate) : m_SampleRate(sampleRate) {
+    env.setADSR(0.1f, 0.2f, 0.7f, 0.3f);
     initSampleTimer();
 }
 
@@ -29,15 +30,36 @@ void Synthesizer::initSampleTimer() {
     NVIC_EnableIRQ(TC0_IRQn); // enable interrupt in interrupt controller
 }
 
-
-// TODO: Module management
 void Synthesizer::noteOn(uint8_t note) {
+    vco.setFrequency(MIDI_FREQS[note]);
+    env.noteOn();
 }
 
 void Synthesizer::noteOff(uint8_t note) {
+    env.noteOff();
 }
 
-void Synthesizer::cc(uint8_t module, uint8_t val) {
+
+void Synthesizer::cc(uint8_t controller, uint8_t val) {
+    // TODO: convert val to float > 0
+    switch(controller) {
+        case 0: // lfo rate
+            lfo.setRate(val);
+            break;
+        case 1: // attack
+            attack = val;
+            break;
+        case 2: // decay
+            decay = val;
+            break;
+        case 3: // sustain
+            sustain = val;
+            break;
+        case 4: // release
+            release = val;
+            break;
+    }
+    env.setADSR(attack, decay, sustain, release);
 }
 
 float Synthesizer::renderSample() {

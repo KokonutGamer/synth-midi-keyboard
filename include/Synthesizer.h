@@ -20,6 +20,16 @@ class Synthesizer {
          */
         void initSampleTimer();
 
+        /**
+         * Envelope values
+         * TODO: Add separate setters in envelope instead
+         */
+        float attack;
+        float decay;
+        float sustain;
+        float release;
+        
+
     public:
         /**
          * Constructor
