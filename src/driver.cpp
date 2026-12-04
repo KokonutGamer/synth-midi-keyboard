@@ -30,6 +30,6 @@ void loop() {
  * ISR
  */
 void TC0_Handler() {
-	TC_GetStatus(TC0, 0); // read interrupt register to clear status flag
-	doRender = true;
+   TC_GetStatus(TC0, 0); // read interrupt register to clear status flag
+   doRender = true;
 }
