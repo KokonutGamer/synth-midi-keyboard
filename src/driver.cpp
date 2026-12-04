@@ -1,22 +1,50 @@
 #include <Arduino.h>
-#include "Synthesizer.h"
-#include "DacOutput.h"
+#include <MIDI.h>
+
+#include "synthesizer.h"
+#include "dac_output.h"
 
 /*
  * Globals
  */
+MIDI_CREATE_DEFAULT_INSTANCE()
+
 static constexpr uint32_t SAMPLE_RATE = 44100;
 
-Synthesizer synth = Synthesizer(static_cast<uint32_t>(SAMPLE_RATE));
+static Synthesizer synth = Synthesizer(static_cast<uint32_t>(SAMPLE_RATE));
 static DacOutput dac;
 volatile bool doRender = false;
+
+/**
+ * Triggers when the default MIDI instance receives a NoteOn event.
+ *
+ * @param channel 	Channel the message came from.
+ * @param pitch		Pitch of the note to play.
+ * @param velocity	Velocity of the note to play.
+ */
+void handleNoteOn(byte channel, byte pitch, byte velocity) {
+	synth.noteOn(pitch, velocity);
+}
+/**
+ * Triggers when the default MIDI instance receives a NoteOff event.
+ *
+ * @param channel 	Channel the message came from.
+ * @param pitch		Pitch of the note to stop.
+ * @param velocity	Velocity of the note to stop.
+ */
+
+void handleNoteOff(byte channel, byte pitch, byte velocity) {
+	synth.noteOff(pitch);
+}
 
 /*
  * Arduino
  */
 void setup() {
 	Serial.begin(115200);
-	Serial.println("Hello, World!");
+	MIDI.begin(MIDI_CHANNEL_OMNI);
+	MIDI.setHandleNoteOn(handleNoteOn);
+	MIDI.setHandleNoteOff(handleNoteOff);
 }
 
 void loop() {
@@ -24,12 +52,15 @@ void loop() {
 		dac.writeFloat(synth.renderSample());
 		doRender = false;
 	}
+
+	MIDI.read();
 }
 
 /*
  * ISR
  */
 void TC0_Handler() {
-   TC_GetStatus(TC0, 0); // read interrupt register to clear status flag
-   doRender = true;
+	TC_GetStatus(TC0, 0);  // read interrupt register to clear status flag
+	synth.renderSample();
+	doRender = true;
 }
