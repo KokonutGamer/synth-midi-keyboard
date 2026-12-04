@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include <MIDI.h>
 
-#include "Synthesizer.h"
-#include "DacOutput.h"
+#include "synthesizer.h"
+#include "dac_output.h"
 
 /*
  * Globals
@@ -23,7 +23,7 @@ volatile bool doRender = false;
  * @param velocity	Velocity of the note to play.
  */
 void handleNoteOn(byte channel, byte pitch, byte velocity) {
-	synth.noteOn(pitch, velocity);  // TODO modify synth with velocity
+	synth.noteOn(pitch, velocity);
 }
 /**
  * Triggers when the default MIDI instance receives a NoteOff event.
@@ -34,7 +34,7 @@ void handleNoteOn(byte channel, byte pitch, byte velocity) {
  */
 
 void handleNoteOff(byte channel, byte pitch, byte velocity) {
-	synth.noteOff(pitch, velocity);  // TODO modify synth with velocity
+	synth.noteOff(pitch);
 }
 
 /*
@@ -52,8 +52,8 @@ void loop() {
 		dac.writeFloat(synth.renderSample());
 		doRender = false;
 	}
-  
-  MIDI.read();
+
+	MIDI.read();
 }
 
 /*
@@ -62,5 +62,5 @@ void loop() {
 void TC0_Handler() {
 	TC_GetStatus(TC0, 0);  // read interrupt register to clear status flag
 	synth.renderSample();
-  doRender = true;
+	doRender = true;
 }

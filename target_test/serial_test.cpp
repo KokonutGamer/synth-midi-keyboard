@@ -8,7 +8,8 @@ static char MSG[8];  // max message size is 64 bits
 void setup() {
 	Serial1.begin(31250);
 	Serial.begin(115200);
-	Serial.println("==================== Running Serial Test ====================");
+	Serial.println(
+	    "==================== Running Serial Test ====================");
 }
 
 void loop() {
