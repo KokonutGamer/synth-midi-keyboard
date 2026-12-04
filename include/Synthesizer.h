@@ -1,21 +1,34 @@
 // Coordinates modules and returns samples for output.
 
-// TODO: #include VCO
-// TODO: #include LFO
-// TODO: #include EG
+#include "oscillator.h"
+#include "lfo.h"
+#include "envelope.h"
 
 #include <cstdint>
 
 class Synthesizer {
     private:
-        uint32_t m_SampleRate = 44100;
+        uint32_t m_SampleRate;
+
+        // TODO: Could add default constructors and initialize these in constructor instead
+        Oscillator vco = Oscillator(m_SampleRate);
+        LFO lfo = LFO(m_SampleRate);
+        Envelope env = Envelope(m_SampleRate);
 
         /**
          * Start sampling
          */
         void initSampleTimer();
 
-        // TODO: hold modules
+        /**
+         * Envelope values
+         * TODO: Add separate setters in envelope instead
+         */
+        float attack;
+        float decay;
+        float sustain;
+        float release;
+        
 
     public:
         /**
@@ -32,8 +45,9 @@ class Synthesizer {
          * Play a note with the given frequency.
          *
          * @param note  The frequency of the note to play.
+         * @param vel   The velocity of the note.
          */
-        void noteOn(uint8_t note);
+        void noteOn(uint8_t note, uint8_t vel);
 
         /**
          * Stop playing a note with the given frequency.
@@ -53,5 +67,5 @@ class Synthesizer {
         /**
          * Prompt modules for values, combine values into sample, write sample to DAC.
          */
-        uint16_t renderSample();
+        float renderSample();
 };
