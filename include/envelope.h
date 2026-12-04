@@ -1,7 +1,7 @@
 /*
  * AI Assistance Disclosure
  *
- * AI Tool: OpenAI ChatGPT (GPT-6)
+ * AI Tool: OpenAI ChatGPT (GPT-6.2)
  *
  * This code was generated with assistance from ChatGPT.
  * I reviewed the implementation and studied its logic, including
@@ -13,88 +13,122 @@
  *
  * Author: Matiyas Dawit
  */
+
 #ifndef ENVELOPE_H
 #define ENVELOPE_H
 
+#include <cstdint>
+
 class Envelope {
- private:
-	/**
-	 * Creates the different stages in the ADSR lifecycle
-	 *
-	 * @param Idle     No key is pressed
-	 * @param Attack   Increase in amplitude toward maximum
-	 * @param Decay    Decrease in ampltitude toward sustian level
-	 * @param Sustain  Hold the same Amplitutde
-	 * @param Release  Decrease the amplitude to 0
-	 */
-	enum class Stage { Idle, Attack, Decay, Sustain, Release };
+private:
+    /**
+     * Represents the different stages of the ADSR lifecycle.
+     */
+    enum class Stage {
+        Idle,
+        Attack,
+        Decay,
+        Sustain,
+        Release
+    };
 
-	Stage currentStage;
+    Stage currentStage;
 
-	float sampleRate;
-	float level;
+    // Maximum amplitude of the envelope.
+    static constexpr int MAX_LEVEL = 1000;
 
-	float attackTime;
-	float decayTime;
-	float sustainLevel;
-	float releaseTime;
-	float releaseStep;
+    // Number of audio samples generated per second.
+    int sampleRate;
 
- public:
-	Envelope(float sampleRate);
+    // Current amplitude level between 0 and 1000.
+    int level;
 
-	/**
-	 * Configures all four ADSR parameters.
-	 *
-	 * @param attack  Attack duration in seconds.
-	 * @param decay   Decay duration in seconds.
-	 * @param sustain Sustain amplitude level between 0.0 and 1.0.
-	 * @param release Release duration in seconds.
-	 */
-	void setADSR(float attack, float decay, float sustain, float release);
+    // Duration of each timed stage in milliseconds.
+    int attackTime;
+    int decayTime;
+    int releaseTime;
 
-	/**
-	 * Sets the attack duration in seconds.
-	 *
-	 * @param attack Attack duration.
-	 */
-	void setAttack(float attack);
+    // Amplitude maintained during the sustain stage.
+    int sustainLevel;
 
-	/**
-	 * Sets the decay duration in seconds.
-	 *
-	 * @param decay Decay duration.
-	 */
-	void setDecay(float decay);
+    // Number of samples elapsed in the current stage.
+    uint64_t elapsedSamples;
 
-	/**
-	 * Sets the sustain amplitude level.
-	 *
-	 * @param sustain Amplitude level between 0.0 and 1.0.
-	 */
-	void setSustain(float sustain);
+    // Amplitude at the beginning of the release stage.
+    int releaseStartLevel;
 
-	/**
-	 * Sets the release duration in seconds.
-	 *
-	 * @param release Release duration.
-	 */
-	void setRelease(float release);
+    /**
+     * Converts a duration in milliseconds into a sample count.
+     *
+     * @param milliseconds Duration in milliseconds.
+     * @return Corresponding number of audio samples.
+     */
+    uint64_t millisecondsToSamples(int milliseconds) const;
 
-	/**
-	 * Triggers the attack stage
-	 */
-	void noteOn();
+public:
+    /**
+     * Initializes the envelope in its idle stage.
+     *
+     * @param sampleRate Number of audio samples per second.
+     */
+    Envelope(int sampleRate);
 
-	/**
-	 * Triggers the release stage
-	 */
-	void noteOff();
+    /**
+     * Configures all four ADSR parameters.
+     *
+     * @param attack  Attack duration in milliseconds.
+     * @param decay   Decay duration in milliseconds.
+     * @param sustain Sustain amplitude between 0 and 1000.
+     * @param release Release duration in milliseconds.
+     */
+    void setADSR(int attack, int decay, int sustain,
+                 int release);
 
-	/**
-	 * Calculates the next amplitude level based on its current stage
-	 */
-	float nextSample();
+    /**
+     * Sets the attack duration in milliseconds.
+     *
+     * @param attack Attack duration.
+     */
+    void setAttack(int attack);
+
+    /**
+     * Sets the decay duration in milliseconds.
+     *
+     * @param decay Decay duration.
+     */
+    void setDecay(int decay);
+
+    /**
+     * Sets the sustain amplitude level.
+     *
+     * @param sustain Amplitude between 0 and 1000.
+     */
+    void setSustain(int sustain);
+
+    /**
+     * Sets the release duration in milliseconds.
+     *
+     * @param release Release duration.
+     */
+    void setRelease(int release);
+
+    /**
+     * Initiates the attack stage.
+     */
+    void noteOn();
+
+    /**
+     * Initiates the release stage.
+     */
+    void noteOff();
+
+    /**
+     * Calculates the next amplitude based on the current
+     * stage and elapsed sample count.
+     *
+     * @return Amplitude between 0 and 1000.
+     */
+    int nextSample();
 };
 
 #endif

@@ -1,8 +1,7 @@
-
 /*
  * AI Assistance Disclosure
  *
- * AI Tool: OpenAI ChatGPT (GPT-6)
+ * AI Tool: OpenAI ChatGPT (GPT-6.2)
  *
  * This code was generated with assistance from ChatGPT.
  * I reviewed the implementation and studied its logic, including
@@ -14,147 +13,223 @@
  *
  * Author: Matiyas Dawit
  */
+
 #include "envelope.h"
 
-Envelope::Envelope(float sampleRate)
+/**
+ * Initializes the envelope in its idle stage with all
+ * ADSR parameters set to zero.
+ *
+ * @param sampleRate Number of audio samples per second.
+ */
+Envelope::Envelope(int sampleRate)
     : currentStage(Stage::Idle),
       sampleRate(sampleRate),
-      level(0.0f),
-      attackTime(0.1f),
-      decayTime(0.2f),
-      sustainLevel(0.7f),
-      releaseTime(0.3f),
-      releaseStep(0.0f) {}
+      level(0),
+      attackTime(0),
+      decayTime(0),
+      releaseTime(0),
+      sustainLevel(0),
+      elapsedSamples(0),
+      releaseStartLevel(0) {}
+
+/**
+ * Converts a duration in milliseconds into the corresponding
+ * number of audio samples at the configured sample rate.
+ *
+ * Uses 64-bit arithmetic to prevent multiplication overflow.
+ *
+ * @param milliseconds Duration in milliseconds.
+ * @return Corresponding number of audio samples.
+ */
+uint64_t Envelope::millisecondsToSamples(
+    int milliseconds) const {
+
+    if (milliseconds <= 0 || sampleRate <= 0) {
+        return 0;
+    }
+
+    return (static_cast<uint64_t>(milliseconds) // to prevent overflow 
+            * sampleRate) / 1000;
+}
 
 /**
  * Configures all four ADSR parameters using their
  * independent setter functions.
  *
- * @param attack  Attack duration in seconds.
- * @param decay   Decay duration in seconds.
- * @param sustain Sustain amplitude level between 0.0 and 1.0.
- * @param release Release duration in seconds.
+ * @param attack  Attack duration in milliseconds.
+ * @param decay   Decay duration in milliseconds.
+ * @param sustain Sustain amplitude between 0 and 1000.
+ * @param release Release duration in milliseconds.
  */
-void Envelope::setADSR(float attack, float decay, float sustain,
-                       float release) {
-	setAttack(attack);
-	setDecay(decay);
-	setSustain(sustain);
-	setRelease(release);
+void Envelope::setADSR(int attack, int decay,
+                       int sustain, int release) {
+    setAttack(attack);
+    setDecay(decay);
+    setSustain(sustain);
+    setRelease(release);
 }
 
 /**
- * Sets the attack duration in seconds.
+ * Sets the attack duration in milliseconds.
  *
  * @param attack Attack duration, clamped to a minimum of zero.
  */
-void Envelope::setAttack(float attack) {
-	attackTime = attack >= 0.0f ? attack : 0.0f;
+void Envelope::setAttack(int attack) {
+    attackTime = attack >= 0 ? attack : 0;
 }
 
 /**
- * Sets the decay duration in seconds.
+ * Sets the decay duration in milliseconds.
  *
  * @param decay Decay duration, clamped to a minimum of zero.
  */
-void Envelope::setDecay(float decay) {
-	decayTime = decay >= 0.0f ? decay : 0.0f;
+void Envelope::setDecay(int decay) {
+    decayTime = decay >= 0 ? decay : 0;
 }
 
 /**
  * Sets the sustain amplitude level.
  *
- * @param sustain Amplitude level, clamped between 0.0 and 1.0.
+ * @param sustain Amplitude clamped between 0 and 1000.
  */
-void Envelope::setSustain(float sustain) {
-	sustainLevel = sustain;
+void Envelope::setSustain(int sustain) {
+    sustainLevel = sustain;
 
-	if (sustainLevel < 0.0f) sustainLevel = 0.0f;
-	if (sustainLevel > 1.0f) sustainLevel = 1.0f;
+    if (sustainLevel < 0) {
+        sustainLevel = 0;
+    }
+
+    if (sustainLevel > MAX_LEVEL) {
+        sustainLevel = MAX_LEVEL;
+    }
 }
 
 /**
- * Sets the release duration in seconds.
+ * Sets the release duration in milliseconds.
  *
  * @param release Release duration, clamped to a minimum of zero.
  */
-void Envelope::setRelease(float release) {
-	releaseTime = release >= 0.0f ? release : 0.0f;
+void Envelope::setRelease(int release) {
+    releaseTime = release >= 0 ? release : 0;
 }
 
 /**
- * Triggers the attack stage
+ * Initiates the attack stage and resets the amplitude
+ * and elapsed sample counter.
  */
 void Envelope::noteOn() {
-	level = 0.0f;
-	currentStage = Stage::Attack;
+    level = 0;
+    elapsedSamples = 0;
+    currentStage = Stage::Attack;
 }
 
 /**
- * Triggers the release stage
+ * Initiates the release stage from the current amplitude.
+ *
+ * Stores the current amplitude so that the release stage
+ * can begin during attack, decay, or sustain.
  */
 void Envelope::noteOff() {
-	if (currentStage == Stage::Idle) {
-		return;
-	}
+    if (currentStage == Stage::Idle) {
+        return;
+    }
 
-	if (releaseTime <= 0.0f || sampleRate <= 0.0f) {
-		level = 0.0f;
-		currentStage = Stage::Idle;
-	} else {
-		releaseStep = level / (releaseTime * sampleRate);
-		currentStage = Stage::Release;
-	}
+    if (releaseTime <= 0 || sampleRate <= 0) {
+        level = 0;
+        elapsedSamples = 0;
+        currentStage = Stage::Idle;
+    } else {
+        releaseStartLevel = level;
+        elapsedSamples = 0;
+        currentStage = Stage::Release;
+    }
 }
 
 /**
- * Calculates the next amplitude level based on its current stage
+ * Calculates the next amplitude level based on the current
+ * ADSR stage and the number of elapsed audio samples.
+ *
+ * Calculates amplitude directly from stage progression
+ * to avoid precision loss from integer division of small
+ * per-sample increments.
+ *
+ * @return Amplitude level between 0 and 1000.
  */
-float Envelope::nextSample() {
-	switch (currentStage) {
-		case Stage::Idle:
-			level = 0.0f;
-			break;
+int Envelope::nextSample() {
+    switch (currentStage) {
+        case Stage::Idle:
+            level = 0;
+            break;
 
-		case Stage::Attack:
-			if (attackTime <= 0.0f || sampleRate <= 0.0f) {
-				level = 1.0f;
-			} else {
-				level += 1.0f / (attackTime * sampleRate);
-			}
+        case Stage::Attack: {
+            uint64_t totalSamples =
+                millisecondsToSamples(attackTime);
 
-			if (level >= 1.0f) {
-				level = 1.0f;
-				currentStage = Stage::Decay;
-			}
-			break;
+            elapsedSamples++; // to know how much we have progressed in the current attack stage
 
-		case Stage::Decay:
-			if (decayTime <= 0.0f || sampleRate <= 0.0f) {
-				level = sustainLevel;
-			} else {
-				level -= (1.0f - sustainLevel) / (decayTime * sampleRate);
-			}
+            // Transition to decay when attack is complete.
+            if (elapsedSamples >= totalSamples) {
+                level = MAX_LEVEL;
+                elapsedSamples = 0;
+                currentStage = Stage::Decay;
+            } else {
+                // Increase amplitude from zero to maximum.
+                level = (MAX_LEVEL * elapsedSamples)
+                        / totalSamples;
+            }
 
-			if (level <= sustainLevel) {
-				level = sustainLevel;
-				currentStage = Stage::Sustain;
-			}
-			break;
+            break;
+        }
 
-		case Stage::Sustain:
-			level = sustainLevel;
-			break;
+        case Stage::Decay: {
+            uint64_t totalSamples =
+                millisecondsToSamples(decayTime);
 
-		case Stage::Release:
-			level -= releaseStep;
+            elapsedSamples++;
 
-			if (level <= 0.0f) {
-				level = 0.0f;
-				currentStage = Stage::Idle;
-			}
-			break;
-	}
+            // Transition to sustain when decay is complete.
+            if (elapsedSamples >= totalSamples) {
+                level = sustainLevel;
+                elapsedSamples = 0;
+                currentStage = Stage::Sustain;
+            } else {
+                // Decrease amplitude toward the sustain level.
+                level = MAX_LEVEL -
+                    ((MAX_LEVEL - sustainLevel)
+                     * elapsedSamples) / totalSamples;
+            }
 
-	return level;
+            break;
+        }
+
+        case Stage::Sustain:
+            // Maintain the configured sustain amplitude.
+            level = sustainLevel;
+            break;
+
+        case Stage::Release: {
+            uint64_t totalSamples =
+                millisecondsToSamples(releaseTime);
+
+            elapsedSamples++;
+
+            // Transition to idle when release is complete.
+            if (elapsedSamples >= totalSamples) {
+                level = 0;
+                elapsedSamples = 0;
+                currentStage = Stage::Idle;
+            } else {
+                // Decrease amplitude from the release
+                // starting level toward zero.
+                level = releaseStartLevel -
+                    (releaseStartLevel * elapsedSamples)
+                    / totalSamples;
+            }
+
+            break;
+        }
+    }
+
+    return level;
 }
