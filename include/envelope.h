@@ -44,14 +44,42 @@ class Envelope {
 	Envelope(float sampleRate);
 
 	/**
-	 * Sets the duration of each stage of the ADSR envelope.
+	 * Configures all four ADSR parameters.
 	 *
-	 * @param attack    The duration of the attack stage in milliseconds.
-	 * @param decay     The duration of the decay stage in milliseconds.
-	 * @param sustain   The duration of the sustain stage in milliseconds.
-	 * @param release   The duration of the release stage in milliseconds.
+	 * @param attack  Attack duration in seconds.
+	 * @param decay   Decay duration in seconds.
+	 * @param sustain Sustain amplitude level between 0.0 and 1.0.
+	 * @param release Release duration in seconds.
 	 */
 	void setADSR(float attack, float decay, float sustain, float release);
+
+	/**
+	 * Sets the attack duration in seconds.
+	 *
+	 * @param attack Attack duration.
+	 */
+	void setAttack(float attack);
+
+	/**
+	 * Sets the decay duration in seconds.
+	 *
+	 * @param decay Decay duration.
+	 */
+	void setDecay(float decay);
+
+	/**
+	 * Sets the sustain amplitude level.
+	 *
+	 * @param sustain Amplitude level between 0.0 and 1.0.
+	 */
+	void setSustain(float sustain);
+
+	/**
+	 * Sets the release duration in seconds.
+	 *
+	 * @param release Release duration.
+	 */
+	void setRelease(float release);
 
 	/**
 	 * Triggers the attack stage
