@@ -31,7 +31,7 @@ void Synthesizer::initSampleTimer() {
 }
 
 void Synthesizer::noteOn(uint8_t note, uint8_t vel) {
-    vco.setFrequency(MIDI_FREQS[note]);
+    vco.setFrequency(NOTES[note].freq);
     env.noteOn();
 }
 
