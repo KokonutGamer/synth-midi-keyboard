@@ -30,7 +30,7 @@ void Synthesizer::initSampleTimer() {
     NVIC_EnableIRQ(TC0_IRQn); // enable interrupt in interrupt controller
 }
 
-void Synthesizer::noteOn(uint8_t note) {
+void Synthesizer::noteOn(uint8_t note, uint8_t vel) {
     vco.setFrequency(MIDI_FREQS[note]);
     env.noteOn();
 }

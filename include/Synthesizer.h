@@ -45,8 +45,9 @@ class Synthesizer {
          * Play a note with the given frequency.
          *
          * @param note  The frequency of the note to play.
+         * @param vel   The velocity of the note.
          */
-        void noteOn(uint8_t note);
+        void noteOn(uint8_t note, uint8_t vel);
 
         /**
          * Stop playing a note with the given frequency.

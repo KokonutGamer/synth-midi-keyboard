@@ -20,37 +20,37 @@ void setup() {
 }
 
 void loop() {
-	synth.noteOn(60);
+	synth.noteOn(60, 127);
 	delay(250);
 	synth.noteOff(60);
 	delay(100);
 
-	synth.noteOn(64);
+	synth.noteOn(64, 127);
 	delay(250);
 	synth.noteOff(64);
 	delay(100);
 
-	synth.noteOn(67);
+	synth.noteOn(67, 127);
 	delay(250);
 	synth.noteOff(67);
 	delay(100);
 
-	synth.noteOn(72);
+	synth.noteOn(72, 127);
 	delay(500);
 	synth.noteOff(72);
 	delay(200);
 
-	synth.noteOn(67);
+	synth.noteOn(67, 127);
 	delay(250);
 	synth.noteOff(67);
 	delay(100);
 
-	synth.noteOn(64);
+	synth.noteOn(64, 127);
 	delay(250);
 	synth.noteOff(64);
 	delay(100);
 
-	synth.noteOn(60);
+	synth.noteOn(60, 127);
 	delay(500);
 	synth.noteOff(60);
 	delay(500);
