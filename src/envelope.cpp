@@ -27,22 +27,58 @@ Envelope::Envelope(float sampleRate)
       releaseStep(0.0f) {}
 
 /**
- * Sets the duration of each stage of the ADSR envelope.
+ * Configures all four ADSR parameters using their
+ * independent setter functions.
  *
- * @param attack    The duration of the attack stage in milliseconds.
- * @param decay     The duration of the decay stage in milliseconds.
- * @param sustain   The duration of the sustain stage in milliseconds.
- * @param release   The duration of the release stage in milliseconds.
+ * @param attack  Attack duration in seconds.
+ * @param decay   Decay duration in seconds.
+ * @param sustain Sustain amplitude level between 0.0 and 1.0.
+ * @param release Release duration in seconds.
  */
 void Envelope::setADSR(float attack, float decay, float sustain,
                        float release) {
-	attackTime = attack >= 0.0f ? attack : 0.0f;
-	decayTime = decay >= 0.0f ? decay : 0.0f;
+	setAttack(attack);
+	setDecay(decay);
+	setSustain(sustain);
+	setRelease(release);
+}
 
+/**
+ * Sets the attack duration in seconds.
+ *
+ * @param attack Attack duration, clamped to a minimum of zero.
+ */
+void Envelope::setAttack(float attack) {
+	attackTime = attack >= 0.0f ? attack : 0.0f;
+}
+
+/**
+ * Sets the decay duration in seconds.
+ *
+ * @param decay Decay duration, clamped to a minimum of zero.
+ */
+void Envelope::setDecay(float decay) {
+	decayTime = decay >= 0.0f ? decay : 0.0f;
+}
+
+/**
+ * Sets the sustain amplitude level.
+ *
+ * @param sustain Amplitude level, clamped between 0.0 and 1.0.
+ */
+void Envelope::setSustain(float sustain) {
 	sustainLevel = sustain;
+
 	if (sustainLevel < 0.0f) sustainLevel = 0.0f;
 	if (sustainLevel > 1.0f) sustainLevel = 1.0f;
+}
 
+/**
+ * Sets the release duration in seconds.
+ *
+ * @param release Release duration, clamped to a minimum of zero.
+ */
+void Envelope::setRelease(float release) {
 	releaseTime = release >= 0.0f ? release : 0.0f;
 }
 
@@ -50,7 +86,7 @@ void Envelope::setADSR(float attack, float decay, float sustain,
  * Triggers the attack stage
  */
 void Envelope::noteOn() {
-	level = 0.0f;
+	// level = 0.0f; // Level reset causes abrupt magnitude change that leads to clicking sound
 	currentStage = Stage::Attack;
 }
 

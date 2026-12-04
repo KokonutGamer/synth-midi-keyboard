@@ -1,14 +1,19 @@
 #include <Arduino.h>
 #include <MIDI.h>
 
-#include "synthesizer.h"
+#include "Synthesizer.h"
+#include "DacOutput.h"
 
 /*
  * Globals
  */
 MIDI_CREATE_DEFAULT_INSTANCE()
 
-static Synthesizer synth;  // default constructed
+static constexpr uint32_t SAMPLE_RATE = 44100;
+
+static Synthesizer synth = Synthesizer(static_cast<uint32_t>(SAMPLE_RATE));
+static DacOutput dac;
+volatile bool doRender = false;
 
 /**
  * Triggers when the default MIDI instance receives a NoteOn event.
@@ -43,8 +48,12 @@ void setup() {
 }
 
 void loop() {
-	MIDI.read();  // polls the MIDI serial line for data; triggers appropriate
-	              // callbacks
+	if (doRender) {
+		dac.writeFloat(synth.renderSample());
+		doRender = false;
+	}
+  
+  MIDI.read();
 }
 
 /*
@@ -53,4 +62,5 @@ void loop() {
 void TC0_Handler() {
 	TC_GetStatus(TC0, 0);  // read interrupt register to clear status flag
 	synth.renderSample();
+  doRender = true;
 }
