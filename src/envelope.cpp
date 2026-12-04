@@ -50,7 +50,7 @@ void Envelope::setADSR(float attack, float decay, float sustain,
  * Triggers the attack stage
  */
 void Envelope::noteOn() {
-	level = 0.0f;
+	// level = 0.0f; // Level reset causes abrupt magnitude change that leads to clicking sound
 	currentStage = Stage::Attack;
 }
 
