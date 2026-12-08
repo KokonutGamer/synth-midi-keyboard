@@ -47,7 +47,7 @@ void Synthesizer::programChange(uint8_t num) {
 			selectedParam = Param::Attack;
 			break;
 		case 2:
-			selectedParam = Param::Delay;
+			selectedParam = Param::Decay;
 			break;
 		case 3:
 			selectedParam = Param::Sustain;
@@ -61,7 +61,27 @@ void Synthesizer::programChange(uint8_t num) {
 	}
 }
 
-
+void Synthesizer::controlChange(int val) {
+	switch (selectedParam) {
+		case Param::Pitch:
+			lfo.setRate(val);
+			break;
+		case Param::Attack:
+			env.setAttack(val);
+			break;
+		case Param::Decay:
+			env.setDecay(val);
+			break;
+		case Param::Sustain:
+			env.setRelease(val);
+			break;
+		case Param::Release:
+			env.setSustain(val);
+			break;
+		case Param::LFO:
+			break;
+	}
+}
 
 float Synthesizer::renderSample() {
 	return ((vco.nextSample() + lfo.nextSample()) / 2.0f) * env.nextSample();

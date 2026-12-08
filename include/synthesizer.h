@@ -24,7 +24,7 @@ class Synthesizer {
 	/**
 	 * Parameter currently being edited by controlChange
 	 */
-	enum class Param { Pitch, Attack, Delay, Sustain, Release, LFO};
+	enum class Param { Pitch, Attack, Decay, Sustain, Release, LFO};
 
 	Param selectedParam;
 
