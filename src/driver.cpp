@@ -47,6 +47,16 @@ void handleProgramChange(byte channel, byte number) {
 	synth.programChange(number);
 }
 
+/**
+ * Triggers when the default MIDI instance receives a Pitch Bend event.
+ *
+ * @param channel 	Channel the message came from.
+ * @param pitch		Pitch number.
+ */
+void handlePitchBend(byte channel, int pitch) {
+	synth.controlChange(pitch);
+	// TODO: Send single value, dont return to 64 every time
+}
 
 /*
  * Arduino
@@ -57,6 +67,7 @@ void setup() {
 	MIDI.setHandleNoteOn(handleNoteOn);
 	MIDI.setHandleNoteOff(handleNoteOff);
 	MIDI.setHandleProgramChange(handleProgramChange);
+	MIDI.setHandlePitchBend(handlePitchBend);
 }
 
 void loop() {
