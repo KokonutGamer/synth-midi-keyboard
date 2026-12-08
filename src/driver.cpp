@@ -25,6 +25,7 @@ volatile bool doRender = false;
 void handleNoteOn(byte channel, byte pitch, byte velocity) {
 	synth.noteOn(pitch, velocity);
 }
+
 /**
  * Triggers when the default MIDI instance receives a NoteOff event.
  *
@@ -32,10 +33,20 @@ void handleNoteOn(byte channel, byte pitch, byte velocity) {
  * @param pitch		Pitch of the note to stop.
  * @param velocity	Velocity of the note to stop.
  */
-
 void handleNoteOff(byte channel, byte pitch, byte velocity) {
 	synth.noteOff(pitch);
 }
+
+/**
+ * Triggers when the default MIDI instance receives a Program Change event.
+ *
+ * @param channel 	Channel the message came from.
+ * @param number	Program number.
+ */
+void handleProgramChange(byte channel, byte number) {
+	synth.programChange(number);
+}
+
 
 /*
  * Arduino
@@ -45,6 +56,7 @@ void setup() {
 	MIDI.begin(MIDI_CHANNEL_OMNI);
 	MIDI.setHandleNoteOn(handleNoteOn);
 	MIDI.setHandleNoteOff(handleNoteOff);
+	MIDI.setHandleProgramChange(handleProgramChange);
 }
 
 void loop() {
@@ -61,6 +73,5 @@ void loop() {
  */
 void TC0_Handler() {
 	TC_GetStatus(TC0, 0);  // read interrupt register to clear status flag
-	synth.renderSample();
 	doRender = true;
 }
