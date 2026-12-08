@@ -62,21 +62,21 @@ void Synthesizer::programChange(uint8_t num) {
 }
 
 void Synthesizer::controlChange(int val) {
+	float level = val / 127.0f; // convert to float [0, 1]
 	switch (selectedParam) {
 		case Param::Pitch:
-			lfo.setRate(val);
 			break;
 		case Param::Attack:
-			env.setAttack(val);
+			env.setAttack(level);
 			break;
 		case Param::Decay:
-			env.setDecay(val);
+			env.setDecay(level);
 			break;
 		case Param::Sustain:
-			env.setRelease(val);
+			env.setSustain(level);
 			break;
 		case Param::Release:
-			env.setSustain(val);
+			env.setRelease(level);
 			break;
 		case Param::LFO:
 			break;
