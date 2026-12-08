@@ -22,13 +22,11 @@ class Synthesizer {
 	void initSampleTimer();
 
 	/**
-	 * Envelope values
-	 * TODO: Add separate setters in envelope instead
+	 * Parameter currently being edited by controlChange
 	 */
-	float attack;
-	float decay;
-	float sustain;
-	float release;
+	enum class Param { Pitch, Attack, Delay, Sustain, Release, LFO};
+
+	Param selectedParam;
 
  public:
 	/**
@@ -56,13 +54,19 @@ class Synthesizer {
 	 */
 	void noteOff(uint8_t note);
 
-	/**
-	 * Edit a module control value.
+    /**
+	 * Edit module being controlled.
 	 *
-	 * @param module    The module to edit.
-	 * @param val       The updated value.
+	 * @param num    The module to edit.
 	 */
-	void cc(uint8_t module, uint8_t val);  // control change
+	void programChange(uint8_t num);
+
+	/**
+	 * Edit module value.
+	 *
+	 * @param val	The updated value.
+	 */
+	void controlChange(int val);
 
 	/**
 	 * Prompt modules for values, combine values into sample, write sample to DAC.
