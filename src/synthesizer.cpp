@@ -1,3 +1,4 @@
+#include "Arduino.h"
 #include "synthesizer.h"
 #include <include/pmc.h>
 #include "note_table.h"
@@ -38,7 +39,7 @@ void Synthesizer::noteOn(uint8_t note, uint8_t vel) {
 
 void Synthesizer::noteOff(uint8_t note) { env.noteOff(); }
 
-void Synthesizer::programChange(uint8_t num) {
+void Synthesizer::selectParam(uint8_t num) {
 	switch(num) {
 		case 0:
 			selectedParam = Param::Pitch;
@@ -61,22 +62,26 @@ void Synthesizer::programChange(uint8_t num) {
 	}
 }
 
-void Synthesizer::controlChange(int val) {
-	float level = val / 127.0f; // convert to float [0, 1]
+void Synthesizer::editParam(int dir) {
+	float step = dir*0.1f;
 	switch (selectedParam) {
 		case Param::Pitch:
 			break;
 		case Param::Attack:
-			env.setAttack(level);
+			attack = constrain(attack + step, 0.1f, 10.0f);
+			env.setAttack(attack);
 			break;
 		case Param::Decay:
-			env.setDecay(level);
+			decay = constrain(decay + step, 0.1f, 10.0f);
+			env.setDecay(decay);
 			break;
 		case Param::Sustain:
-			env.setSustain(level);
+			sustain = constrain(sustain + step, 0.0f, 10.0f);
+			env.setSustain(sustain);
 			break;
 		case Param::Release:
-			env.setRelease(level);
+			release = constrain(release + step, 0.1f, 10.0f);
+			env.setRelease(release);
 			break;
 		case Param::LFO:
 			break;

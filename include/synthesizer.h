@@ -28,6 +28,14 @@ class Synthesizer {
 
 	Param selectedParam;
 
+	/**
+	 * Stored parameters
+	 */
+	float attack = 0.1f;
+	float decay = 0.2f;
+	float sustain = 0.7f;
+	float release = 0.3f;
+
  public:
 	/**
 	 * Constructor
@@ -55,18 +63,18 @@ class Synthesizer {
 	void noteOff(uint8_t note);
 
     /**
-	 * Edit module being controlled.
+	 * Edit module parameter being controlled.
 	 *
 	 * @param num    The module to edit.
 	 */
-	void programChange(uint8_t num);
+	void selectParam(uint8_t num);
 
 	/**
-	 * Edit module value.
+	 * Edit selected module parameter.
 	 *
-	 * @param val	The updated value.
+	 * @param dir	Direction to move value 1, or 1.
 	 */
-	void controlChange(int val);
+	void editParam(int dir);
 
 	/**
 	 * Prompt modules for values, combine values into sample, write sample to DAC.
