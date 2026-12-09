@@ -33,6 +33,11 @@ class Oscillator {
 	 */
 	float phase;
 
+	/**
+	 * Current step in the wave
+	 */
+	unsigned int step;
+
  public:
 	/**
 	 * Constructs an oscillator with the specified sample rate

@@ -15,9 +15,7 @@
  */
 #include "oscillator.h"
 
-#include <cmath>
-
-constexpr float PI = 3.14159265358979323846f;
+#include "constants.h"
 
 /**
  * A construcotr that sets the number of digital samples per second
@@ -25,7 +23,7 @@ constexpr float PI = 3.14159265358979323846f;
  * @param sampleRate    Number of digital samples per second
  */
 Oscillator::Oscillator(float sampleRate)
-    : frequency(440.0f), sampleRate(sampleRate), phase(0.0f) {}
+    : frequency(440.0f), sampleRate(sampleRate), phase(0.0f), step(0) {}
 
 /**
  * Sets the frequency of the sine wave
@@ -35,6 +33,7 @@ Oscillator::Oscillator(float sampleRate)
 void Oscillator::setFrequency(float newFrequency) {
 	if (newFrequency >= 0.0f && newFrequency < sampleRate / 2.0f) {
 		frequency = newFrequency;
+		step = 0;  // reset step
 	}
 }
 
@@ -43,15 +42,15 @@ void Oscillator::setFrequency(float newFrequency) {
  */
 float Oscillator::nextSample() {
 	// Generate the current waveform sample.
-	float sample = sinf(2.0f * PI * phase);
+	// float sample = sinf(2.0f * PI * phase);
 
 	// Advance phase by one sample.
-	phase += frequency / sampleRate;
+	// phase += frequency / sampleRate;
 
 	// Wrap phase back into the range [0, 1).
-	if (phase >= 1.0f) {
-		phase -= 1.0f;
-	}
+	// if (phase >= 1.0f) {
+	// 	phase -= 1.0f;
+	// }
 
-	return sample;
+	return Constants::waveTable.getSample(frequency, step++, sampleRate);
 }

@@ -33,6 +33,11 @@ class LFO {
 	 */
 	float phase;
 
+	/**
+	 * Current step in the wave
+	 */
+	unsigned int step;
+
  public:
 	/**
 	 * Constructs a modulator with the specified sample rate

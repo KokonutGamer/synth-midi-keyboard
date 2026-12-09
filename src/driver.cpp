@@ -1,8 +1,9 @@
 #include <Arduino.h>
 #include <MIDI.h>
 
-#include "synthesizer.h"
+#include "constants.h"
 #include "dac_output.h"
+#include "synthesizer.h"
 
 /*
  * Globals
@@ -42,6 +43,11 @@ void handleNoteOff(byte channel, byte pitch, byte velocity) {
  */
 void setup() {
 	Serial.begin(115200);
+	Serial.println("Initializing MIDI synth");
+	Serial.println(
+	    "========================================"
+	    "========================================");
+
 	MIDI.begin(MIDI_CHANNEL_OMNI);
 	MIDI.setHandleNoteOn(handleNoteOn);
 	MIDI.setHandleNoteOff(handleNoteOff);
