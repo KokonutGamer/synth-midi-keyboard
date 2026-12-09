@@ -4,7 +4,7 @@
 #include "note_table.h"
 
 Synthesizer::Synthesizer(uint32_t sampleRate) : m_SampleRate(sampleRate) {
-	env.setADSR(0.1f, 0.2f, 0.7f, 0.3f);
+	env.setADSR(attack, decay, sustain, release);
 	initSampleTimer();
 }
 
