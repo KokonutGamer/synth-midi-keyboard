@@ -56,7 +56,7 @@ void handleProgramChange(byte channel, byte number) {
  * @param pitch		Pitch number.
  */
 void handlePitchBend(byte channel, int pitch) {
-	if (editAllowed == true) {
+	if (editAllowed) {
 		if (pitch >= 5000) {
 			editAllowed = false;
 			synth.editParam(1);

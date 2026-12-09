@@ -1,4 +1,6 @@
 // Coordinates modules and returns samples for output.
+#ifndef SYNTHESIZER_H
+#define SYNTHESIZER_H
 
 #include <cstdint>
 
@@ -72,7 +74,7 @@ class Synthesizer {
 	/**
 	 * Edit selected module parameter.
 	 *
-	 * @param dir	Direction to move value 1, or 1.
+	 * @param dir	Direction to move value. 1 or -1.
 	 */
 	void editParam(int dir);
 
@@ -81,3 +83,5 @@ class Synthesizer {
 	 */
 	float renderSample();
 };
+
+#endif
