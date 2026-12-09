@@ -1,4 +1,6 @@
 // Coordinates modules and returns samples for output.
+#ifndef SYNTHESIZER_H
+#define SYNTHESIZER_H
 
 #include <cstdint>
 
@@ -22,13 +24,19 @@ class Synthesizer {
 	void initSampleTimer();
 
 	/**
-	 * Envelope values
-	 * TODO: Add separate setters in envelope instead
+	 * Parameter currently being edited by controlChange
 	 */
-	float attack;
-	float decay;
-	float sustain;
-	float release;
+	enum class Param { Pitch, Attack, Decay, Sustain, Release, LFO};
+
+	Param selectedParam;
+
+	/**
+	 * Stored parameters
+	 */
+	float attack = 0.1f;
+	float decay = 0.2f;
+	float sustain = 0.7f;
+	float release = 0.3f;
 
  public:
 	/**
@@ -56,16 +64,24 @@ class Synthesizer {
 	 */
 	void noteOff(uint8_t note);
 
-	/**
-	 * Edit a module control value.
+    /**
+	 * Edit module parameter being controlled.
 	 *
-	 * @param module    The module to edit.
-	 * @param val       The updated value.
+	 * @param num    The module to edit.
 	 */
-	void cc(uint8_t module, uint8_t val);  // control change
+	void selectParam(uint8_t num);
+
+	/**
+	 * Edit selected module parameter.
+	 *
+	 * @param dir	Direction to move value. 1 or -1.
+	 */
+	void editParam(int dir);
 
 	/**
 	 * Prompt modules for values, combine values into sample, write sample to DAC.
 	 */
 	float renderSample();
 };
+
+#endif

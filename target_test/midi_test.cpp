@@ -24,6 +24,7 @@ void handleNoteOn(byte channel, byte pitch, byte velocity) {
 	Serial.print(", V = ");
 	Serial.println(velocity);
 }
+
 /**
  * Triggers when the default MIDI instance receives a NoteOff event.
  *
@@ -31,7 +32,6 @@ void handleNoteOn(byte channel, byte pitch, byte velocity) {
  * @param pitch		Pitch of the note to stop.
  * @param velocity	Velocity of the note to stop.
  */
-
 void handleNoteOff(byte channel, byte pitch, byte velocity) {
 	digitalWrite(LED_BUILTIN, LOW);
 
@@ -39,6 +39,42 @@ void handleNoteOff(byte channel, byte pitch, byte velocity) {
 	Serial.print(pitch);
 	Serial.print(", V = ");
 	Serial.println(velocity);
+}
+
+/**
+ * Triggers when the default MIDI instance receives a Control Change event.
+ *
+ * @param channel 	Channel the message came from.
+ * @param number	Control being changed.
+ * @param value		Value to change control to.
+ */
+void handleControlChange(byte channel, byte number, byte value) {
+	Serial.print("Num = ");
+	Serial.print(number);
+	Serial.print(", Val = ");
+	Serial.println(value);
+}
+
+/**
+ * Triggers when the default MIDI instance receives a Program Change event.
+ *
+ * @param channel 	Channel the message came from.
+ * @param number	Program number.
+ */
+void handleProgramChange(byte channel, byte number) {
+	Serial.print("Program = ");
+	Serial.println(number);
+}
+
+/**
+ * Triggers when the default MIDI instance receives a Pitch Bend event.
+ *
+ * @param channel 	Channel the message came from.
+ * @param pitch	Pitch number.
+ */
+void handlePitchBend(byte channel, int pitch) {
+	Serial.print("Pitch = ");
+	Serial.println(pitch);
 }
 
 /*
@@ -51,12 +87,15 @@ void setup() {
 	MIDI.begin(MIDI_CHANNEL_OMNI);
 	MIDI.setHandleNoteOn(handleNoteOn);
 	MIDI.setHandleNoteOff(handleNoteOff);
+	MIDI.setHandleControlChange(handleControlChange);
+	MIDI.setHandleProgramChange(handleProgramChange);
+	MIDI.setHandlePitchBend(handlePitchBend);
 
 	pinMode(LED_BUILTIN, OUTPUT);
 }
 
 void loop() {
 	if (MIDI.read()) {
-		Serial.println("Event received.");
+		// Serial.println("Event received.");
 	}
 }
