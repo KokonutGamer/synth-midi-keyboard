@@ -9,7 +9,7 @@
  */
 MIDI_CREATE_DEFAULT_INSTANCE()
 
-static constexpr uint32_t SAMPLE_RATE = 44100;
+static constexpr uint32_t SAMPLE_RATE = 15000;
 
 static Synthesizer synth = Synthesizer(static_cast<uint32_t>(SAMPLE_RATE));
 static DacOutput dac;
@@ -49,8 +49,8 @@ void setup() {
 
 void loop() {
 	if (doRender) {
-		dac.writeFloat(synth.renderSample());
 		doRender = false;
+		dac.writeFloat(synth.renderSample());
 	}
 
 	MIDI.read();
@@ -61,6 +61,5 @@ void loop() {
  */
 void TC0_Handler() {
 	TC_GetStatus(TC0, 0);  // read interrupt register to clear status flag
-	synth.renderSample();
 	doRender = true;
 }
