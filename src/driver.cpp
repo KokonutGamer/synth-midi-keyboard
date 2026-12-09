@@ -9,7 +9,7 @@
  */
 MIDI_CREATE_DEFAULT_INSTANCE()
 
-static constexpr uint32_t SAMPLE_RATE = 44100;
+static constexpr uint32_t SAMPLE_RATE = 10000;
 
 static Synthesizer synth = Synthesizer(static_cast<uint32_t>(SAMPLE_RATE));
 static DacOutput dac;
@@ -57,14 +57,15 @@ void handleProgramChange(byte channel, byte number) {
  */
 void handlePitchBend(byte channel, int pitch) {
 	if (editAllowed == true) {
-		editAllowed = false;
-		if (pitch >= 117) {
+		if (pitch >= 5000) {
+			editAllowed = false;
 			synth.editParam(1);
-		} else if (pitch <= 10) {
+		} else if (pitch <= -5000) {
+			editAllowed = false;
 			synth.editParam(-1);
 		}
 	} else {
-		if (pitch >= 62 && pitch <= 64) {
+		if (pitch == 0) {
 			editAllowed = true;
 		}
 	}
@@ -84,8 +85,8 @@ void setup() {
 
 void loop() {
 	if (doRender) {
-		dac.writeFloat(synth.renderSample());
 		doRender = false;
+		dac.writeFloat(synth.renderSample());
 	}
 
 	MIDI.read();
