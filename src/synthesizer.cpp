@@ -1,11 +1,10 @@
+#include "Arduino.h"
 #include "synthesizer.h"
-
 #include <include/pmc.h>
-
 #include "note_table.h"
 
 Synthesizer::Synthesizer(uint32_t sampleRate) : m_SampleRate(sampleRate) {
-	env.setADSR(0.1f, 0.2f, 0.7f, 0.3f);
+	env.setADSR(attack, decay, sustain, release);
 	initSampleTimer();
 }
 
@@ -40,26 +39,53 @@ void Synthesizer::noteOn(uint8_t note, uint8_t vel) {
 
 void Synthesizer::noteOff(uint8_t note) { env.noteOff(); }
 
-void Synthesizer::cc(uint8_t controller, uint8_t val) {
-	// TODO: convert val to float > 0
-	switch (controller) {
-		case 0:  // lfo rate
-			lfo.setRate(val);
+void Synthesizer::selectParam(uint8_t num) {
+	switch(num) {
+		case 0:
+			selectedParam = Param::Pitch;
 			break;
-		case 1:  // attack
-			attack = val;
+		case 1:
+			selectedParam = Param::Attack;
 			break;
-		case 2:  // decay
-			decay = val;
+		case 2:
+			selectedParam = Param::Decay;
 			break;
-		case 3:  // sustain
-			sustain = val;
+		case 3:
+			selectedParam = Param::Sustain;
 			break;
-		case 4:  // release
-			release = val;
+		case 4:
+			selectedParam = Param::Release;
+			break;
+		case 5:
+			selectedParam = Param::LFO;
 			break;
 	}
-	env.setADSR(attack, decay, sustain, release);
+}
+
+void Synthesizer::editParam(int dir) {
+	float step = dir*0.1f;
+	switch (selectedParam) {
+		case Param::Pitch:
+			break;
+		case Param::Attack:
+			attack = constrain(attack + step, 0.1f, 10.0f);
+			env.setAttack(attack);
+			break;
+		case Param::Decay:
+			decay = constrain(decay + step, 0.1f, 10.0f);
+			env.setDecay(decay);
+			break;
+		case Param::Sustain:
+			sustain = constrain(sustain + step, 0.0f, 10.0f);
+			env.setSustain(sustain);
+			break;
+		case Param::Release:
+			release = constrain(release + step, 0.1f, 10.0f);
+			env.setRelease(release);
+			break;
+		case Param::LFO:
+			break;
+	}
 }
 
 float Synthesizer::renderSample() {
