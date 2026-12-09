@@ -15,6 +15,8 @@ static Synthesizer synth = Synthesizer(static_cast<uint32_t>(SAMPLE_RATE));
 static DacOutput dac;
 volatile bool doRender = false;
 
+bool editAllowed = true;
+
 /**
  * Triggers when the default MIDI instance receives a NoteOn event.
  *
@@ -44,7 +46,7 @@ void handleNoteOff(byte channel, byte pitch, byte velocity) {
  * @param number	Program number.
  */
 void handleProgramChange(byte channel, byte number) {
-	synth.programChange(number);
+	synth.selectParam(number);
 }
 
 /**
@@ -54,8 +56,18 @@ void handleProgramChange(byte channel, byte number) {
  * @param pitch		Pitch number.
  */
 void handlePitchBend(byte channel, int pitch) {
-	synth.controlChange(pitch);
-	// TODO: Send single value, dont return to 64 every time
+	if (editAllowed == true) {
+		editAllowed = false;
+		if (pitch >= 117) {
+			synth.editParam(1);
+		} else if (pitch <= 10) {
+			synth.editParam(-1);
+		}
+	} else {
+		if (pitch >= 62 && pitch <= 64) {
+			editAllowed = true;
+		}
+	}
 }
 
 /*
